@@ -4,7 +4,7 @@
 Children under 5 come in free and don't need a ticket. Children aged 5 to 11 need a child ticket. Everyone aged 12 and over needs an adult ticket.
 
 ## Which age counts
-Ages are worked out on the first day of the festival, Tuesday 10 November 2026, and that age is used for the whole festival. A child who turns 12 on Thursday 12 November is still 11 on the first day, so they pay the child price on every day. A child who turns 5 during the festival comes in free all week.
+Ages are worked out on the first day of the festival, Thursday 10 December 2026, and that age is used for the whole festival. A child who turns 12 on Saturday 12 December is still 11 on the first day, so they pay the child price on every day. A child who turns 5 during the festival comes in free all week.
 
 ## Why we ask for a date of birth
 We ask for each person's date of birth rather than their age, because the festival lasts five days and "age" gets confusing when a birthday falls in the middle. The date of birth lets the booking system work out the right ticket.

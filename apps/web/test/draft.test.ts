@@ -22,7 +22,7 @@ const sameDaysAsBooker = (...days: string[]): DraftAction[] => [
 
 describe("people and tickets stay matched", () => {
   it("prices one entry per person, and none for an under-5", () => {
-    const draft = run([...withFamily, ...sameDaysAsBooker("2026-11-11")]);
+    const draft = run([...withFamily, ...sameDaysAsBooker("2026-12-11")]);
     const request = toQuoteRequest(draft, festival);
     expect(request.attendees.map((a) => [a.id, a.entry.type])).toEqual([
       [BOOKER_ID, "DAY_PASS"],
@@ -34,8 +34,8 @@ describe("people and tickets stay matched", () => {
   it("drops a removed person's ticket and extras with them", () => {
     const draft = run([
       ...withFamily,
-      ...sameDaysAsBooker("2026-11-11"),
-      { type: "TOGGLE_DINNER", id: "kid", day: "2026-11-11" },
+      ...sameDaysAsBooker("2026-12-11"),
+      { type: "TOGGLE_DINNER", id: "kid", day: "2026-12-11" },
       { type: "REMOVE_PERSON", id: "kid" },
     ]);
     expect(toQuoteRequest(draft, festival).attendees.map((a) => a.id)).toEqual([BOOKER_ID, "baby"]);
@@ -54,10 +54,10 @@ describe("people and tickets stay matched", () => {
   it("drops dinner on a day that's no longer booked", () => {
     const draft = run([
       ...withFamily,
-      { type: "TOGGLE_DAY", id: "kid", day: "2026-11-11" },
-      { type: "TOGGLE_DAY", id: "kid", day: "2026-11-12" },
-      { type: "TOGGLE_DINNER", id: "kid", day: "2026-11-12" },
-      { type: "TOGGLE_DAY", id: "kid", day: "2026-11-12" },
+      { type: "TOGGLE_DAY", id: "kid", day: "2026-12-11" },
+      { type: "TOGGLE_DAY", id: "kid", day: "2026-12-12" },
+      { type: "TOGGLE_DINNER", id: "kid", day: "2026-12-12" },
+      { type: "TOGGLE_DAY", id: "kid", day: "2026-12-12" },
     ]);
     expect(draft.people.find((p) => p.id === "kid")?.dinnerDays).toEqual([]);
   });
@@ -65,10 +65,10 @@ describe("people and tickets stay matched", () => {
   it("drops a workshop place when the person switches to a day it doesn't run", () => {
     const draft = run([
       ...withFamily,
-      { type: "TOGGLE_DAY", id: "kid", day: "2026-11-11" },
-      { type: "TOGGLE_WORKSHOP", id: "kid", day: "2026-11-11" },
-      { type: "TOGGLE_DAY", id: "kid", day: "2026-11-11" },
-      { type: "TOGGLE_DAY", id: "kid", day: "2026-11-12" },
+      { type: "TOGGLE_DAY", id: "kid", day: "2026-12-11" },
+      { type: "TOGGLE_WORKSHOP", id: "kid", day: "2026-12-11" },
+      { type: "TOGGLE_DAY", id: "kid", day: "2026-12-11" },
+      { type: "TOGGLE_DAY", id: "kid", day: "2026-12-12" },
     ]);
     expect(draft.people.find((p) => p.id === "kid")?.workshopDays).toEqual([]);
   });
@@ -77,7 +77,7 @@ describe("people and tickets stay matched", () => {
     const draft = run([
       ...withFamily,
       { type: "SET_PASS", id: "kid", pass: "FAMILY_PASS" },
-      { type: "TOGGLE_FAMILY_DAY", day: "2026-11-13" },
+      { type: "TOGGLE_FAMILY_DAY", day: "2026-12-13" },
       { type: "SET_PASS", id: "kid", pass: "DAY_PASS" },
     ]);
     expect(draft.familyDays).toEqual([]);
@@ -99,40 +99,40 @@ describe("same days for everyone", () => {
   const daysOf = (draft: Draft, id: string) => draft.people.find((p) => p.id === id)?.days;
 
   it("gives everyone on a Day Pass, under-5s too, the booker's days, and keeps them in step", () => {
-    const draft = run([...withFamily, ...sameDaysAsBooker("2026-11-11", "2026-11-13")]);
+    const draft = run([...withFamily, ...sameDaysAsBooker("2026-12-11", "2026-12-13")]);
     expect([daysOf(draft, "kid"), daysOf(draft, "baby")]).toEqual([
-      ["2026-11-11", "2026-11-13"],
-      ["2026-11-11", "2026-11-13"],
+      ["2026-12-11", "2026-12-13"],
+      ["2026-12-11", "2026-12-13"],
     ]);
 
-    const fewer = run([{ type: "TOGGLE_DAY", id: BOOKER_ID, day: "2026-11-13" }], draft);
-    expect([daysOf(fewer, "kid"), daysOf(fewer, "baby")]).toEqual([["2026-11-11"], ["2026-11-11"]]);
+    const fewer = run([{ type: "TOGGLE_DAY", id: BOOKER_ID, day: "2026-12-13" }], draft);
+    expect([daysOf(fewer, "kid"), daysOf(fewer, "baby")]).toEqual([["2026-12-11"], ["2026-12-11"]]);
   });
 
   it("gives someone added later the same days", () => {
-    const draft = run([...withFamily, ...sameDaysAsBooker("2026-11-12"), { type: "ADD_PERSON", id: "gran" }]);
-    expect(daysOf(draft, "gran")).toEqual(["2026-11-12"]);
+    const draft = run([...withFamily, ...sameDaysAsBooker("2026-12-12"), { type: "ADD_PERSON", id: "gran" }]);
+    expect(daysOf(draft, "gran")).toEqual(["2026-12-12"]);
   });
 
   it("leaves an All-Day Pass alone, and once unticked lets each person change their days", () => {
     const draft = run([
       ...withFamily,
-      ...sameDaysAsBooker("2026-11-11", "2026-11-13"),
+      ...sameDaysAsBooker("2026-12-11", "2026-12-13"),
       { type: "SET_PASS", id: "kid", pass: "ALL_DAY_PASS" },
       { type: "SET_SAME_DAYS", on: false },
-      { type: "TOGGLE_DAY", id: "baby", day: "2026-11-13" },
+      { type: "TOGGLE_DAY", id: "baby", day: "2026-12-13" },
     ]);
     expect(toQuoteRequest(draft, festival).attendees.find((a) => a.id === "kid")?.entry.type).toBe("ALL_DAY_PASS");
-    expect(daysOf(draft, "baby")).toEqual(["2026-11-11"]);
-    expect(daysOf(draft, BOOKER_ID)).toEqual(["2026-11-11", "2026-11-13"]);
+    expect(daysOf(draft, "baby")).toEqual(["2026-12-11"]);
+    expect(daysOf(draft, BOOKER_ID)).toEqual(["2026-12-11", "2026-12-13"]);
   });
 
   it("drops a follower's dinner when the booker drops that day", () => {
     const draft = run([
       ...withFamily,
-      ...sameDaysAsBooker("2026-11-11", "2026-11-12"),
-      { type: "TOGGLE_DINNER", id: "kid", day: "2026-11-12" },
-      { type: "TOGGLE_DAY", id: BOOKER_ID, day: "2026-11-12" },
+      ...sameDaysAsBooker("2026-12-11", "2026-12-12"),
+      { type: "TOGGLE_DINNER", id: "kid", day: "2026-12-12" },
+      { type: "TOGGLE_DAY", id: BOOKER_ID, day: "2026-12-12" },
     ]);
     expect(draft.people.find((p) => p.id === "kid")?.dinnerDays).toEqual([]);
   });

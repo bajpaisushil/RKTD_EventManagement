@@ -14,7 +14,7 @@ import {
 export const festival = SHARAD_UTSAV_2026;
 
 export const BEFORE_FESTIVAL = new Date("2026-10-28T15:00:00Z");
-export const DURING_FESTIVAL = new Date("2026-11-12T15:00:00Z");
+export const DURING_FESTIVAL = new Date("2026-12-12T15:00:00Z");
 
 export const STOCK_FROM_BRIEF: StockLevels = {
   DAY_PASS_ADULT: 380,

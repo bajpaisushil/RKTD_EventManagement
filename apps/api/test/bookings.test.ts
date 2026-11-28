@@ -25,7 +25,7 @@ let keyCounter = 0;
 const newKey = () => `test-key-${Date.now()}-${keyCounter++}`;
 
 function booking(name: string, overrides: Partial<BookingRequestBody> & { workshop?: boolean; days?: string[] } = {}) {
-  const days = overrides.days ?? ["2026-11-11"];
+  const days = overrides.days ?? ["2026-12-11"];
   return BookingRequestSchema.parse({
     attendees: [
       {
@@ -34,7 +34,7 @@ function booking(name: string, overrides: Partial<BookingRequestBody> & { worksh
         lastName: "Tester",
         dateOfBirth: "1990-01-01",
         entry: { type: "DAY_PASS", days },
-        workshopDays: overrides.workshop ? ["2026-11-11"] : [],
+        workshopDays: overrides.workshop ? ["2026-12-11"] : [],
       },
     ],
     booker: { attending: true, attendeeId: "me", email: `${name.toLowerCase()}@example.com`, phone: "2145550100" },
@@ -120,7 +120,7 @@ describe("the admin list", () => {
   it("finds a booking by reference without dashes, anyone's name, email or phone", async () => {
     const created = await reserveBooking(
       booking("Kavya", {
-        days: ["2026-11-14"],
+        days: ["2026-12-14"],
         booker: { attending: true, attendeeId: "me", email: "kavya.r@example.com", phone: "+1 (469) 555-0123" },
       }),
       newKey(),
@@ -131,7 +131,7 @@ describe("the admin list", () => {
   });
 
   it("counts an unpaid booking past its hold as expired, not awaiting payment", async () => {
-    const created = await reserveBooking(booking("Lapsed", { days: ["2026-11-13"] }), newKey());
+    const created = await reserveBooking(booking("Lapsed", { days: ["2026-12-13"] }), newKey());
     await pool.query("update bookings set hold_expires_at = now() - interval '1 minute' where id = $1", [created.id]);
     const result = await search("lapsed");
     expect(result.bookings[0].status).toBe("EXPIRED");
@@ -149,26 +149,26 @@ describe("the admin list", () => {
       }),
       newKey(),
     );
-    const thursday = await reserveBooking(booking("Thursday", { days: ["2026-11-12"] }), newKey());
-    const comingTuesday = (await search("", { day: "2026-11-10" })).bookings.map((found) => found.reference);
-    const comingThursday = (await search("", { day: "2026-11-12" })).bookings.map((found) => found.reference);
+    const thursday = await reserveBooking(booking("Thursday", { days: ["2026-12-12"] }), newKey());
+    const comingTuesday = (await search("", { day: "2026-12-10" })).bookings.map((found) => found.reference);
+    const comingThursday = (await search("", { day: "2026-12-12" })).bookings.map((found) => found.reference);
     expect(comingTuesday).toContain(allWeek.reference);
     expect(comingTuesday).not.toContain(thursday.reference);
     expect(comingThursday).toEqual(expect.arrayContaining([allWeek.reference, thursday.reference]));
   });
 
   it("shows one booking in full and checks people in only on their days", async () => {
-    const free = await reserveBooking(booking("Nisha", { days: ["2026-11-12"], promoCode: "FLAT20", expectedTotalCents: 0 }), newKey());
+    const free = await reserveBooking(booking("Nisha", { days: ["2026-12-12"], promoCode: "FLAT20", expectedTotalCents: 0 }), newKey());
     const detail = await getAdminBooking(free.reference.toLowerCase());
     expect(detail.payment.method).toBe("NOT_NEEDED");
     expect(detail.quote.promo?.code).toBe("FLAT20");
-    expect(detail.people[0]).toMatchObject({ firstName: "Nisha", dateOfBirth: "1990-01-01", days: ["2026-11-12"], checkIns: [] });
+    expect(detail.people[0]).toMatchObject({ firstName: "Nisha", dateOfBirth: "1990-01-01", days: ["2026-12-12"], checkIns: [] });
 
-    expect(await errorCodeOf(setCheckedIn(free.reference, "me", "2026-11-13", true))).toBe("NOT_BOOKED_THAT_DAY");
-    await setCheckedIn(free.reference, "me", "2026-11-12", true);
-    await setCheckedIn(free.reference, "me", "2026-11-12", true);
-    expect((await getAdminBooking(free.reference)).people[0].checkIns.map((checkIn) => checkIn.day)).toEqual(["2026-11-12"]);
-    await setCheckedIn(free.reference, "me", "2026-11-12", false);
+    expect(await errorCodeOf(setCheckedIn(free.reference, "me", "2026-12-13", true))).toBe("NOT_BOOKED_THAT_DAY");
+    await setCheckedIn(free.reference, "me", "2026-12-12", true);
+    await setCheckedIn(free.reference, "me", "2026-12-12", true);
+    expect((await getAdminBooking(free.reference)).people[0].checkIns.map((checkIn) => checkIn.day)).toEqual(["2026-12-12"]);
+    await setCheckedIn(free.reference, "me", "2026-12-12", false);
     expect((await getAdminBooking(free.reference)).people[0].checkIns).toEqual([]);
   });
 

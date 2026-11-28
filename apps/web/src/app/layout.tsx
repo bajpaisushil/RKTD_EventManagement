@@ -14,7 +14,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Sharad Utsav 2026 · Tickets",
-  description: "Book tickets for Sharad Utsav 2026 at Radha Krishna Temple, Allen, Texas. Tuesday 10 to Saturday 14 November 2026.",
+  description: "Book tickets for Sharad Utsav 2026 at Radha Krishna Temple, Allen, Texas. Thursday 10 to Monday 14 December 2026.",
 };
 
 export const viewport: Viewport = {

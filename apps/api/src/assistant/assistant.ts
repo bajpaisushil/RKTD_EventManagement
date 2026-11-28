@@ -30,7 +30,7 @@ function plainText(text: string): string {
 function systemPrompt(hits: KnowledgeHit[]): string {
   const today = formatLongDay(todayIn(festival.timeZone, new Date()));
   const guide = hits.map((hit, index) => `[${index + 1}] ${hit.heading}\n${readable(hit.content)}`).join("\n\n");
-  return `You are the booking helper for ${festival.name} at ${festival.venue}, Tuesday 10 to Saturday 14 November 2026. Today is ${today}.
+  return `You are the booking helper for ${festival.name} at ${festival.venue}, Thursday 10 to Monday 14 December 2026. Today is ${today}.
 
 Rules:
 - Only help with this festival and booking for it. Politely decline anything else.

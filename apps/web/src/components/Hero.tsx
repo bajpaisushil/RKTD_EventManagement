@@ -10,7 +10,7 @@ export function Hero({ visual }: { visual?: ReactNode }) {
           <p className="text-sm font-semibold tracking-[0.2em] text-primary uppercase">Radha Krishna Temple · Allen, Texas</p>
           <h1 className="font-serif text-5xl leading-[1.05] font-semibold sm:text-7xl">Sharad Utsav 2026</h1>
           <p className="max-w-xl text-lg text-white/85">
-            Tuesday 10 to Saturday 14 November 2026. Book the whole family in one go: entry passes, dinner, the Garba workshop and dandiya sticks.
+            Thursday 10 to Monday 14 December 2026. Book the whole family in one go: entry passes, dinner, the Garba workshop and dandiya sticks.
           </p>
           <div className="flex flex-wrap gap-3">
             <a href="#book" className="inline-flex min-h-12 items-center rounded-lg bg-primary px-6 font-semibold text-heading transition hover:bg-gold-bright">

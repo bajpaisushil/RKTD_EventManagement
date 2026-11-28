@@ -20,28 +20,28 @@ const family = (familyGroupId = "fam") => [
 
 describe("ticket prices", () => {
   it.each([
-    ["adult, 1 day", ADULT_DOB, dayPass("2026-11-10"), 1500],
-    ["adult, 3 days", ADULT_DOB, dayPass("2026-11-10", "2026-11-11", "2026-11-12"), 4500],
-    ["child, 2 days", CHILD_DOB, dayPass("2026-11-10", "2026-11-14"), 1600],
+    ["adult, 1 day", ADULT_DOB, dayPass("2026-12-10"), 1500],
+    ["adult, 3 days", ADULT_DOB, dayPass("2026-12-10", "2026-12-11", "2026-12-12"), 4500],
+    ["child, 2 days", CHILD_DOB, dayPass("2026-12-10", "2026-12-14"), 1600],
     ["child, all days", CHILD_DOB, allDayPass, 3000],
   ])("%s", (_, dateOfBirth, entry, expected) => {
     expect(quote({ attendees: [{ id: "a", dateOfBirth, entry }] }).quote.totalCents).toBe(expected);
   });
 
   it("charges a Family Pass once per day for the four people on it", () => {
-    const oneDay = quote({ attendees: family(), familyGroups: [{ id: "fam", days: ["2026-11-12"] }] });
+    const oneDay = quote({ attendees: family(), familyGroups: [{ id: "fam", days: ["2026-12-12"] }] });
     expect(oneDay.canBook).toBe(true);
     expect(oneDay.quote.totalCents).toBe(4000);
 
-    const twoDays = quote({ attendees: family(), familyGroups: [{ id: "fam", days: ["2026-11-12", "2026-11-13"] }] });
+    const twoDays = quote({ attendees: family(), familyGroups: [{ id: "fam", days: ["2026-12-12", "2026-12-13"] }] });
     expect(twoDays.quote.totalCents).toBe(8000);
   });
 
   it("lets under-5s in free but charges for their dinner", () => {
     const result = quote({
       attendees: [
-        { id: "mum", dateOfBirth: ADULT_DOB, entry: dayPass("2026-11-10") },
-        { id: "baby", dateOfBirth: TODDLER_DOB, entry: noTicket("2026-11-10"), dinnerDays: ["2026-11-10"] },
+        { id: "mum", dateOfBirth: ADULT_DOB, entry: dayPass("2026-12-10") },
+        { id: "baby", dateOfBirth: TODDLER_DOB, entry: noTicket("2026-12-10"), dinnerDays: ["2026-12-10"] },
       ],
     });
     expect(result.quote.totalCents).toBe(1500 + 1200);
@@ -50,9 +50,9 @@ describe("ticket prices", () => {
   it("prices a mixed booking line by line", () => {
     const result = quote({
       attendees: [
-        { id: "a", dateOfBirth: ADULT_DOB, entry: dayPass("2026-11-11", "2026-11-13"), dinnerDays: ["2026-11-11"], workshopDays: ["2026-11-13"] },
-        { id: "c", dateOfBirth: CHILD_DOB, entry: allDayPass, dinnerDays: ["2026-11-11", "2026-11-12"] },
-        { id: "t", dateOfBirth: TODDLER_DOB, entry: noTicket("2026-11-11") },
+        { id: "a", dateOfBirth: ADULT_DOB, entry: dayPass("2026-12-11", "2026-12-13"), dinnerDays: ["2026-12-11"], workshopDays: ["2026-12-13"] },
+        { id: "c", dateOfBirth: CHILD_DOB, entry: allDayPass, dinnerDays: ["2026-12-11", "2026-12-12"] },
+        { id: "t", dateOfBirth: TODDLER_DOB, entry: noTicket("2026-12-11") },
       ],
       dandiyaPairs: 3,
     });
@@ -69,8 +69,8 @@ describe("ticket prices", () => {
 });
 
 describe("promo codes", () => {
-  const adultTwoDays = { id: "a", dateOfBirth: ADULT_DOB, entry: dayPass("2026-11-10", "2026-11-11") };
-  const childTwoDays = { id: "c", dateOfBirth: CHILD_DOB, entry: dayPass("2026-11-10", "2026-11-11"), dinnerDays: ["2026-11-10"] };
+  const adultTwoDays = { id: "a", dateOfBirth: ADULT_DOB, entry: dayPass("2026-12-10", "2026-12-11") };
+  const childTwoDays = { id: "c", dateOfBirth: CHILD_DOB, entry: dayPass("2026-12-10", "2026-12-11"), dinnerDays: ["2026-12-10"] };
 
   it("SEVA10 takes 10% off the whole booking, extras included", () => {
     const result = quote({ attendees: [adultTwoDays, childTwoDays], dandiyaPairs: 1, promoCode: "SEVA10" });
@@ -91,7 +91,7 @@ describe("promo codes", () => {
   });
 
   it("FLAT20 never takes the total below zero", () => {
-    const result = quote({ attendees: [{ id: "a", dateOfBirth: ADULT_DOB, entry: dayPass("2026-11-10") }], promoCode: "FLAT20" });
+    const result = quote({ attendees: [{ id: "a", dateOfBirth: ADULT_DOB, entry: dayPass("2026-12-10") }], promoCode: "FLAT20" });
     expect(result.quote.discountCents).toBe(1500);
     expect(result.quote.totalCents).toBe(0);
   });
@@ -111,7 +111,7 @@ describe("promo codes", () => {
   });
 
   it("KIDSFREE does not discount a Family Pass, and says why", () => {
-    const result = quote({ attendees: family(), familyGroups: [{ id: "fam", days: ["2026-11-12"] }], promoCode: "KIDSFREE" });
+    const result = quote({ attendees: family(), familyGroups: [{ id: "fam", days: ["2026-12-12"] }], promoCode: "KIDSFREE" });
     expect(result.quote.promo?.status).toBe("NO_EFFECT");
     expect(result.quote.totalCents).toBe(4000);
   });
@@ -148,8 +148,8 @@ describe("totals are always whole cents", () => {
       for (let children = 0; children <= 3; children++) {
         for (const promoCode of codes) {
           const attendees = [
-            ...Array.from({ length: adults }, (_, i) => ({ id: `a${i}`, dateOfBirth: ADULT_DOB, entry: dayPass("2026-11-10", "2026-11-12"), dinnerDays: ["2026-11-10"] })),
-            ...Array.from({ length: children }, (_, i) => ({ id: `c${i}`, dateOfBirth: CHILD_DOB, entry: dayPass("2026-11-12") })),
+            ...Array.from({ length: adults }, (_, i) => ({ id: `a${i}`, dateOfBirth: ADULT_DOB, entry: dayPass("2026-12-10", "2026-12-12"), dinnerDays: ["2026-12-10"] })),
+            ...Array.from({ length: children }, (_, i) => ({ id: `c${i}`, dateOfBirth: CHILD_DOB, entry: dayPass("2026-12-12") })),
           ];
           const { quote: q } = quote({ attendees, promoCode, dandiyaPairs: adults });
           expect(Number.isInteger(q.totalCents)).toBe(true);

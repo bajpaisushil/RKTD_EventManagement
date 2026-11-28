@@ -4,7 +4,7 @@
 A dinner plate costs $12 per person, per day. You can add dinner for any day that person is coming, including for under-5s. You can't add dinner on a day someone isn't booked to attend.
 
 ## Garba Workshop
-A place in the Garba Workshop costs $20. The workshop runs only on Wednesday 11 November and Friday 13 November, and only a handful of places are left. Each place is for one person on one of those days, and that person must be coming that day.
+A place in the Garba Workshop costs $20. The workshop runs only on Friday 11 December and Sunday 13 December, and only a handful of places are left. Each place is for one person on one of those days, and that person must be coming that day.
 Also asked: When is the dance class? Which days can I learn Garba?
 
 ## Dandiya sticks

@@ -24,4 +24,4 @@ Also asked: Can I get a refund or my money back?
 One booking can include up to 20 people, under-5s included. For a bigger group, please make more than one booking.
 
 ## Booking during the festival
-You don't need to book ahead. Each day stays on sale online until 11:59pm Central Time that day. At 12:00am, when the next day starts, it closes; to request a place on a day that has ended, email ravi_chandra@jkyog.org. All-Day Passes stop selling at 12:00am on Tuesday 10 November, when the festival starts, and sales close after Saturday 14 November.
+You don't need to book ahead. Each day stays on sale online until 11:59pm Central Time that day. At 12:00am, when the next day starts, it closes; to request a place on a day that has ended, email ravi_chandra@jkyog.org. All-Day Passes stop selling at 12:00am on Thursday 10 December, when the festival starts, and sales close after Monday 14 December.

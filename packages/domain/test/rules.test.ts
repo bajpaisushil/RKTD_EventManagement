@@ -14,16 +14,16 @@ import {
   quote,
 } from "./helpers.js";
 
-const adult = (id: string, days = ["2026-11-11"]) => ({ id, dateOfBirth: ADULT_DOB, entry: dayPass(...days) });
+const adult = (id: string, days = ["2026-12-11"]) => ({ id, dateOfBirth: ADULT_DOB, entry: dayPass(...days) });
 
 describe("extras", () => {
   it("refuses dinner on a day the person isn't coming", () => {
-    const result = quote({ attendees: [{ ...adult("a"), dinnerDays: ["2026-11-12"] }] });
+    const result = quote({ attendees: [{ ...adult("a"), dinnerDays: ["2026-12-12"] }] });
     expect(issueCodes(result)).toEqual(["EXTRA_ON_DAY_NOT_ATTENDING"]);
   });
 
   it("refuses the workshop on a day it doesn't run", () => {
-    const result = quote({ attendees: [{ ...adult("a", ["2026-11-12"]), workshopDays: ["2026-11-12"] }] });
+    const result = quote({ attendees: [{ ...adult("a", ["2026-12-12"]), workshopDays: ["2026-12-12"] }] });
     expect(issueCodes(result)).toEqual(["WORKSHOP_NOT_RUNNING"]);
   });
 
@@ -41,7 +41,7 @@ describe("family pass", () => {
         { id: "teen", dateOfBirth: "2013-01-01", entry: onFamilyPass("f") },
         { id: "c1", dateOfBirth: CHILD_DOB, entry: onFamilyPass("f") },
       ],
-      familyGroups: [{ id: "f", days: ["2026-11-10"] }],
+      familyGroups: [{ id: "f", days: ["2026-12-10"] }],
     });
     expect(issueCodes(result)).toEqual(["FAMILY_PASS_COMPOSITION"]);
   });
@@ -53,10 +53,10 @@ describe("family pass", () => {
         { id: "a2", dateOfBirth: ADULT_DOB, entry: onFamilyPass("f") },
         { id: "c1", dateOfBirth: CHILD_DOB, entry: onFamilyPass("f") },
         { id: "c2", dateOfBirth: CHILD_DOB, entry: onFamilyPass("f") },
-        { id: "c3", dateOfBirth: "2019-07-07", entry: dayPass("2026-11-10") },
-        { id: "baby", dateOfBirth: TODDLER_DOB, entry: noTicket("2026-11-10") },
+        { id: "c3", dateOfBirth: "2019-07-07", entry: dayPass("2026-12-10") },
+        { id: "baby", dateOfBirth: TODDLER_DOB, entry: noTicket("2026-12-10") },
       ],
-      familyGroups: [{ id: "f", days: ["2026-11-10"] }],
+      familyGroups: [{ id: "f", days: ["2026-12-10"] }],
     });
     expect(result.canBook).toBe(true);
     expect(result.quote.totalCents).toBe(4000 + 800);
@@ -65,23 +65,23 @@ describe("family pass", () => {
 
 describe("dates", () => {
   it("refuses days outside the festival", () => {
-    expect(issueCodes(quote({ attendees: [adult("a", ["2026-11-09"])] }))).toEqual(["NOT_A_FESTIVAL_DAY"]);
+    expect(issueCodes(quote({ attendees: [adult("a", ["2026-12-09"])] }))).toEqual(["NOT_A_FESTIVAL_DAY"]);
   });
 
   it("refuses days that have already happened", () => {
-    const result = quote({ attendees: [adult("a", ["2026-11-10", "2026-11-13"])] }, { now: DURING_FESTIVAL });
+    const result = quote({ attendees: [adult("a", ["2026-12-10", "2026-12-13"])] }, { now: DURING_FESTIVAL });
     expect(issueCodes(result)).toEqual(["DAY_ALREADY_PASSED"]);
   });
 
   it("sells a day until 11:59pm in Allen, even after midnight on the server's UTC clock", () => {
-    const tuesday = { attendees: [adult("a", ["2026-11-10"])] };
-    expect(quote(tuesday, { now: new Date("2026-11-11T01:30:00Z") }).canBook).toBe(true);
-    expect(quote(tuesday, { now: new Date("2026-11-11T05:59:00Z") }).canBook).toBe(true);
+    const tuesday = { attendees: [adult("a", ["2026-12-10"])] };
+    expect(quote(tuesday, { now: new Date("2026-12-11T01:30:00Z") }).canBook).toBe(true);
+    expect(quote(tuesday, { now: new Date("2026-12-11T05:59:00Z") }).canBook).toBe(true);
 
-    const afterMidnight = quote(tuesday, { now: new Date("2026-11-11T06:00:00Z") });
+    const afterMidnight = quote(tuesday, { now: new Date("2026-12-11T06:00:00Z") });
     expect(issueCodes(afterMidnight)).toEqual(["DAY_ALREADY_PASSED"]);
     expect(afterMidnight.issues[0].message).toBe(
-      "Online booking for Tue, Nov 10 closed at midnight Central Time. To request a place, email ravi_chandra@jkyog.org.",
+      "Online booking for Thu, Dec 10 closed at midnight Central Time. To request a place, email ravi_chandra@jkyog.org.",
     );
   });
 
@@ -92,12 +92,12 @@ describe("dates", () => {
 
   it("sells All-Day Passes until 11:59pm the night before the festival", () => {
     const child = { attendees: [{ id: "c", dateOfBirth: CHILD_DOB, entry: allDayPass }] };
-    expect(issueCodes(quote(child, { now: new Date("2026-11-10T05:59:00Z") }))).not.toContain("ALL_DAY_PASS_OFF_SALE");
-    expect(issueCodes(quote(child, { now: new Date("2026-11-10T06:00:00Z") }))).toContain("ALL_DAY_PASS_OFF_SALE");
+    expect(issueCodes(quote(child, { now: new Date("2026-12-10T05:59:00Z") }))).not.toContain("ALL_DAY_PASS_OFF_SALE");
+    expect(issueCodes(quote(child, { now: new Date("2026-12-10T06:00:00Z") }))).toContain("ALL_DAY_PASS_OFF_SALE");
   });
 
   it("rejects impossible dates before any rule runs", () => {
-    const parsed = QuoteRequestSchema.safeParse({ attendees: [{ id: "a", dateOfBirth: "2026-02-30", entry: dayPass("2026-11-10") }] });
+    const parsed = QuoteRequestSchema.safeParse({ attendees: [{ id: "a", dateOfBirth: "2026-02-30", entry: dayPass("2026-12-10") }] });
     expect(parsed.success).toBe(false);
   });
 });
@@ -106,16 +106,16 @@ describe("stock", () => {
   it("sells the last 2 workshop places but not a third", () => {
     const two = quote({
       attendees: [
-        { ...adult("a", ["2026-11-11"]), workshopDays: ["2026-11-11"] },
-        { ...adult("b", ["2026-11-13"]), workshopDays: ["2026-11-13"] },
+        { ...adult("a", ["2026-12-11"]), workshopDays: ["2026-12-11"] },
+        { ...adult("b", ["2026-12-13"]), workshopDays: ["2026-12-13"] },
       ],
     });
     expect(two.canBook).toBe(true);
 
     const three = quote({
       attendees: [
-        { ...adult("a", ["2026-11-11", "2026-11-13"]), workshopDays: ["2026-11-11", "2026-11-13"] },
-        { ...adult("b", ["2026-11-13"]), workshopDays: ["2026-11-13"] },
+        { ...adult("a", ["2026-12-11", "2026-12-13"]), workshopDays: ["2026-12-11", "2026-12-13"] },
+        { ...adult("b", ["2026-12-13"]), workshopDays: ["2026-12-13"] },
       ],
     });
     expect(issueCodes(three)).toEqual(["NOT_ENOUGH_STOCK"]);
@@ -128,13 +128,13 @@ describe("stock", () => {
 
 describe("the party", () => {
   it("has nothing to book when everyone is under 5", () => {
-    expect(issueCodes(quote({ attendees: [{ id: "b", dateOfBirth: TODDLER_DOB, entry: noTicket("2026-11-10") }] }))).toContain(
+    expect(issueCodes(quote({ attendees: [{ id: "b", dateOfBirth: TODDLER_DOB, entry: noTicket("2026-12-10") }] }))).toContain(
       "NOTHING_TO_BOOK",
     );
   });
 
   it("warns, but still allows, children with no adult in the booking", () => {
-    const result = quote({ attendees: [{ id: "c", dateOfBirth: CHILD_DOB, entry: dayPass("2026-11-10") }] });
+    const result = quote({ attendees: [{ id: "c", dateOfBirth: CHILD_DOB, entry: dayPass("2026-12-10") }] });
     expect(result.issues).toEqual([expect.objectContaining({ code: "CHILDREN_WITHOUT_ADULT", severity: "warning" })]);
     expect(result.canBook).toBe(true);
   });
@@ -142,7 +142,7 @@ describe("the party", () => {
 
 describe("the person booking", () => {
   const contact = { email: "asha@example.com", phone: "+1 214 555 0100" };
-  const named = (id: string, dateOfBirth: string) => ({ id, firstName: "Asha", lastName: "Patel", dateOfBirth, entry: dayPass("2026-11-10") });
+  const named = (id: string, dateOfBirth: string) => ({ id, firstName: "Asha", lastName: "Patel", dateOfBirth, entry: dayPass("2026-12-10") });
 
   it("must be 18 on the day they book", () => {
     const result = finalQuote({
